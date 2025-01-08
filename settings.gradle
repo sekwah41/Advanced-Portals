@@ -9,6 +9,8 @@ include 'spigot'
 include 'legacyspigot'
 include 'folia'
 
+include 'forge-1-18'
+
 // Proxies
 include 'velocity'
 include 'bungee'
