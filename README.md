@@ -7,6 +7,8 @@ An advanced portals plugin designed to have a wide range of features which are e
 
 Check out the [Tutorial](https://advancedportals.sekwah.com/docs/intro), [List of Commands](https://advancedportals.sekwah.com/docs/commands), and [List of Portal Tags](https://advancedportals.sekwah.com/docs/portal-tags).
 
+To be clear, the main target for this plugin is 1.13+ spigot. If you find any issues or inconsistencies with other versions please raise an issue!
+
 # Download
 **Note:** Please make sure you download the right version for the right loader and mc version.
 
@@ -16,7 +18,7 @@ Also the proxy plugin for both velocity as well as bungee is contained within th
 - [Bukkit](https://dev.bukkit.org/projects/advanced-portals)
 - [Spigot](https://www.spigotmc.org/resources/advanced-portals.14356/)
 - [Curseforge](https://www.curseforge.com/minecraft/bukkit-plugins/advanced-portals)
-- [Codeberg (Source Code)](https://codeberg.org/Sekwah/advanced-portals/)
+- [GitHub (Source Code)](https://github.com/sekwah41/Advanced-Portals/releases)
 
 # Contributing
 Please ensure that your commits are in the following style for PR's
