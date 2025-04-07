@@ -48,6 +48,7 @@ dependencies {
     compileOnly "com.github.MilkBowl:VaultAPI:1.7"
 
     shade group: 'com.google.inject', name: 'guice', version: '7.0.0'
+    implementation group: 'com.google.inject', name: 'guice', version: '7.0.0'
 
     shade project(':lang')
     implementation project(':lang')
