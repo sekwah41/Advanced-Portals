@@ -1,15 +1,14 @@
 package com.sekwah.advancedportals.forge.connector.command;
 
 import com.google.inject.Inject;
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.sekwah.advancedportals.core.commands.CommandTemplate;
 import com.sekwah.advancedportals.core.connector.commands.CommandRegister;
 import com.sekwah.advancedportals.core.util.InfoLogger;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 import java.util.HashMap;
@@ -41,13 +40,11 @@ public class ForgeCommandRegister implements CommandRegister {
 
             ForgeCommandHandler commandHandler = new ForgeCommandHandler(commandExecutor);
 
-            // Register the command with the dispatcher
-            dispatcher.register(
-                    LiteralArgumentBuilder.<CommandSourceStack>literal(commandName).requires(commandHandler)
-                            .executes(commandHandler)
-                            .then(RequiredArgumentBuilder.<CommandSourceStack, String>argument("arg", StringArgumentType.greedyString())
-                                    .suggests(commandHandler).executes(commandHandler))
-            );
+            dispatcher.register(Commands.literal(commandName)
+                    .executes(commandHandler)
+                    .then(Commands.argument("arg", StringArgument.greedyString())
+                            .suggests(SuggestionProviders.serverOnly(commandHandler))
+                            .executes(commandHandler)));
         }
     }
 }
