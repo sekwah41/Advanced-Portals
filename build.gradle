@@ -12,6 +12,8 @@ buildscript {
     dependencies {
         classpath "org.apache.httpcomponents:httpmime:4.5.13"
         classpath "com.google.code.gson:gson:2.8.6"
+        // Cloche needs Guava 31 or newer
+        classpath "com.google.guava:guava:33.2.0-jre"
         classpath "org.apache.httpcomponents:httpclient:4.5.13"
     }
 }
@@ -32,10 +34,13 @@ allprojects {
     }
 
     if (project.name != "advanced-portals") {
-        task buildSubmodules doLast {
-            task -> println "Building $task.project.name"
+        def moduleName = project.name
+        tasks.register('buildSubmodules') {
+            finalizedBy(tasks.named('build'))
+            doLast {
+                println "Building $moduleName"
+            }
         }
-        buildSubmodules.finalizedBy build
     }
 
     tasks.processResources {

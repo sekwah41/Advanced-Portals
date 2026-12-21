@@ -21,7 +21,13 @@ Also the proxy plugin for both velocity as well as bungee is contained within th
 - [Codeberg (Source Code)](https://codeberg.org/Sekwah/advanced-portals/)
 
 # Environment Configuration
-The `.env.example` file is used to specify environments like `spigot`, `legacyspigot`, `forge-1-18`, and `neoforge-1-21`. Copy this file and rename it to `.env`, then uncomment the environments you want to run locally.
+The `.env.example` file is used to specify environments like `spigot`, `legacyspigot`, `forge-1-18`, and `neoforge-26-4-1`. Copy this file and rename it to `.env`, then uncomment the environments you want to run locally.
+
+The `neoforge-26-4-1` module targets Minecraft 26.4.1 with NeoForge 26.4.1.4-beta. Cloche 0.19.16 uses the Gradle 9.4 wrapper. Install JDK 25 for the Minecraft toolchain.
+
+```sh
+TARGET_MODULE=neoforge-26-4-1 ./gradlew :neoforge-26-4-1:build
+```
 
 # Pre-commit Checks
 Pre-commit checks are configured in `.github/workflows/pre-commit-check.yaml`. The `pre-commit` tool is used for code consistency. If this is not run it will be automatically applied once pr's are merged so please do not make reformatting pr's or reformat any files you are working on heavily.

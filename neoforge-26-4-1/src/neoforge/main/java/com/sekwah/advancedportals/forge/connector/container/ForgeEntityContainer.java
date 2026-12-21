@@ -5,7 +5,6 @@ import com.sekwah.advancedportals.core.connector.containers.WorldContainer;
 import com.sekwah.advancedportals.core.serializeddata.BlockLocation;
 import com.sekwah.advancedportals.core.serializeddata.PlayerLocation;
 import com.sekwah.advancedportals.core.serializeddata.Vector;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 
 public class ForgeEntityContainer implements EntityContainer {
@@ -18,7 +17,7 @@ public class ForgeEntityContainer implements EntityContainer {
 
     @Override
     public PlayerLocation getLoc() {
-        return new PlayerLocation(this.entity.level().dimension().location().toString(),
+        return new PlayerLocation(this.entity.level().dimension().identifier().toString(),
                 this.entity.getX(), this.entity.getY(), this.entity.getZ(),
                 this.entity.getYRot(), this.entity.getXRot());
     }

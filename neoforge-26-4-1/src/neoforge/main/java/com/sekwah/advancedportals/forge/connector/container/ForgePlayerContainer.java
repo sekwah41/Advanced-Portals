@@ -4,23 +4,17 @@ import com.sekwah.advancedportals.core.AdvancedPortalsCore;
 import com.sekwah.advancedportals.core.connector.containers.GameMode;
 import com.sekwah.advancedportals.core.connector.containers.PlayerContainer;
 import com.sekwah.advancedportals.core.connector.containers.ServerContainer;
-import com.sekwah.advancedportals.core.connector.containers.WorldContainer;
-import com.sekwah.advancedportals.core.serializeddata.BlockLocation;
 import com.sekwah.advancedportals.core.serializeddata.PlayerLocation;
 import com.sekwah.advancedportals.core.serializeddata.Vector;
-import net.minecraft.commands.arguments.item.ItemParser;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.phys.Vec3;
 
@@ -54,7 +48,7 @@ public class ForgePlayerContainer extends ForgeEntityContainer implements Player
 
     @Override
     public void giveItem(String material, String itemName, String... itemDescription) {
-        Item item = BuiltInRegistries.ITEM.getValue(ResourceLocation.fromNamespaceAndPath("minecraft", material.toLowerCase()));
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("minecraft", material.toLowerCase()));
         ItemStack itemStack = new ItemStack(item);
         itemStack.set(DataComponents.CUSTOM_NAME, Component.literal(itemName));
         List<Component> componentList = Arrays.stream(itemDescription).map(desc -> (Component) Component.literal(desc)).toList();
@@ -80,7 +74,7 @@ public class ForgePlayerContainer extends ForgeEntityContainer implements Player
 
     @Override
     public void runTask(Runnable runnable) {
-        var server = this.player.getServer();
+        var server = this.player.level().getServer();
         server.schedule(server.wrapRunnable(runnable));
     }
 
@@ -112,7 +106,7 @@ public class ForgePlayerContainer extends ForgeEntityContainer implements Player
 
     @Override
     public boolean isOp() {
-        return this.player.hasPermissions(4);
+        return this.player.permissions().hasPermission(Permissions.COMMANDS_OWNER);
     }
 
     @Override

@@ -31,7 +31,6 @@ repositories {
 
 configurations {
     shade
-    permissionsGenCompileClasspath.extendsFrom compileClasspath
 }
 
 dependencies {
@@ -123,6 +122,8 @@ sourceSets {
     }
 }
 
+
+configurations.permissionsGenCompileClasspath.extendsFrom(configurations.compileClasspath)
 
 def compilePermissionsGen = tasks.register('compilePermissionsGen', JavaCompile) {
     dependsOn(':core:shadowJar')
@@ -226,8 +227,7 @@ tasks.named('jar') {
     enabled = false
 }
 
-task launchMinecraftServer(type: LaunchMinecraftServerTask) {
-
+tasks.register('launchMinecraftServer', LaunchMinecraftServerTask) {
     dependsOn(downloadSekCDevToolsPlugin)
     dependsOn("copyPlugin")
     jarUrl.set('https://api.papermc.io/v2/projects/paper/versions/1.19.4/builds/550/downloads/paper-1.19.4-550.jar')

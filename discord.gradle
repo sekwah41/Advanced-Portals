@@ -18,9 +18,9 @@ buildscript {
 apply from: rootProject.file('env-variables.gradle')
 apply from: rootProject.file('changelog-util.gradle')
 
-task discordupload {
+tasks.register('discordupload') {
     group = 'Distribute'
-    dependsOn(shadowJar)
+    dependsOn(tasks.named('shadowJar'))
 
     doLast {
 

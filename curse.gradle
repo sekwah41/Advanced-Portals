@@ -103,9 +103,9 @@ ext {
 }
 
 // Based on https://github.com/matthewprenger/CurseGradle as it didnt support Bukkit uploads at the time.
-task curseforge {
+tasks.register('curseforge') {
     group = 'distribute'
-    dependsOn(shadowJar)
+    dependsOn(tasks.named('shadowJar'))
     doLast {
         String apiKey = System.getenv("CURSE_API")
 

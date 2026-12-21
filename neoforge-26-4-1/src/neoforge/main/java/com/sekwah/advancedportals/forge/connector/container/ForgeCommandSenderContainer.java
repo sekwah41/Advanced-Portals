@@ -2,10 +2,11 @@ package com.sekwah.advancedportals.forge.connector.container;
 
 import com.sekwah.advancedportals.core.AdvancedPortalsCore;
 import com.sekwah.advancedportals.core.connector.containers.CommandSenderContainer;
-import com.sekwah.advancedportals.core.connector.containers.ServerContainer;
 import com.sekwah.advancedportals.core.connector.containers.PlayerContainer;
+import com.sekwah.advancedportals.core.connector.containers.ServerContainer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.permissions.Permissions;
 
 public class ForgeCommandSenderContainer implements CommandSenderContainer {
     private final CommandSourceStack source;
@@ -35,7 +36,7 @@ public class ForgeCommandSenderContainer implements CommandSenderContainer {
 
     @Override
     public boolean isOp() {
-        return this.source.hasPermission(4);
+        return this.source.permissions().hasPermission(Permissions.COMMANDS_OWNER);
     }
 
     @Override

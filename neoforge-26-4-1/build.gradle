@@ -6,127 +6,113 @@ import org.apache.http.entity.mime.MultipartEntityBuilder
 import org.apache.http.impl.client.CloseableHttpClient
 import org.apache.http.impl.client.HttpClients
 
-buildscript {
-    repositories {
-        maven { url = 'https://files.minecraftforge.net/maven' }
-        maven { url = "https://repo.spongepowered.org/maven" }
-        maven { url = "https://plugins.gradle.org/m2/" }
-        maven { url = "https://maven.parchmentmc.org" }
-        mavenCentral()
-    }
-    dependencies {
-        classpath "org.apache.httpcomponents:httpmime:4.5.14"
-        classpath "org.parchmentmc:librarian:1.+"
-    }
-}
 plugins {
-    id "com.modrinth.minotaur" version "2.+"
-    id "com.matthewprenger.cursegradle" version "1.4.0"
-    id 'earth.terrarium.cloche' version '[0.9.0,0.10.0)'
-    id 'com.gradleup.shadow' version '8.3.5'
+    id 'earth.terrarium.cloche' version '0.19.16'
+    id 'com.modrinth.minotaur' version '2.+'
+    id 'com.matthewprenger.cursegradle' version '1.4.0'
+    id 'maven-publish'
+    id 'eclipse'
 }
-
-apply plugin: "java"
-apply plugin: 'eclipse'
-apply plugin: 'maven-publish'
-
 
 apply from: rootProject.file('env-variables.gradle')
 apply from: rootProject.file('changelog-util.gradle')
 
-println "Branch ${branch}${shaRef} isRelease: '${isRelease}'"
+def mc_version = '26.4.1'
+def neo_version = '26.4.1.4-beta'
+def modImages = [bannerFile: 'logo.png', iconFile: 'icon.png']
 
-var mc_version = "1.21.5"
-var neo_version = "21.5.75"
+base.archivesName.set("Advanced-Portals-${mc_version}")
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
-archivesBaseName = "Advanced-Portals-${mc_version}"
-
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
-
+sourceSets.main {
+    java.srcDir 'src/neoforge/main/java'
+    resources.srcDir 'src/neoforge/main/resources'
+}
 
 repositories {
-    mavenLocal()
-    // Fixes for binaries in odd places and whatnot
-    maven {
-        url "https://libraries.minecraft.net"
-    }
-    maven {url = "https://maven.neoforged.net/releases" }
-    maven {url = "https://maven.neoforged.net/mojang-meta" }
-
-    mavenCentral()
-    // Other repod
-    maven {
-        url "https://www.cursemaven.com"
-        content {
-            includeGroup "curse.maven"
-        }
-    }
-
     cloche {
         librariesMinecraft()
         main()
-
         mavenFabric()
         mavenNeoforged()
+        mavenNeoforgedMeta()
     }
 }
 
-println('Java: ' + System.getProperty('java.version') + ' JVM: ' + System.getProperty('java.vm.version') + '(' + System.getProperty('java.vendor') + ') Arch: ' + System.getProperty('os.arch'))
-
-def guice_version = findProperty("guice_version")
-def gson_version = findProperty("gson_version")
-def snakeyaml_version = findProperty("snakeyaml_version")
-def guava_version = findProperty("guava_version")
-
-// https://github.com/terrarium-earth/cloche
 cloche {
     minecraftVersion = mc_version
-
     metadata {
         modId = project.modid
         name = project.mod_name
         license = project.mod_license
         description = project.mod_description
-        author = project.author
-        icon = "logo.png"
+        author(project.author)
         url = project.website
+        dependency {
+            modId = 'minecraft'
+            version { range ->
+                range.start.set(mc_version)
+                range.end.set(mc_version)
+                range.endExclusive.set(false)
+            }
+        }
+        dependency {
+            modId = 'neoforge'
+            version(neo_version)
+        }
     }
 
-    singleTarget {
-        neoforge {
-            loaderVersion = neo_version
-
-            include("com.google.inject:guice:${guice_version}")
-            include("com.google.code.gson:gson:${gson_version}")
-            include("org.yaml:snakeyaml:${snakeyaml_version}")
-            include("com.google.guava:guava:${guava_version}")
-
-            dependencies {
-                implementation(project(":core")) {
-                    targetConfiguration = "shadow"
+    singleTarget { target ->
+        target.neoforge { neo ->
+            neo.loaderVersion.set(neo_version)
+            neo.metadata.withToml { toml ->
+                toml.withContents { contents ->
+                    contents.mods[0].putAll(modImages)
                 }
-                implementation project(':lang')
-
-                implementation("com.google.inject:guice:${guice_version}")
-                implementation("com.google.code.gson:gson:${gson_version}")
-                implementation("org.yaml:snakeyaml:${snakeyaml_version}")
-                implementation("com.google.guava:guava:${guava_version}")
             }
+            neo.mixins.from("src/neoforge/main/advanced_portals.mixins.json")
 
-            mixins.from("src/neoforge/main/advanced_portals.mixins.json")
-
-            metadata {
-                // Find out how to add it under the mods section
-                // custom("updateJSONURL", "https://api.modrinth.com/updates/advanced-portals/forge_updates.json")
-            }
-
-            runs {
-                server()
-                client()
-                data()
+            neo.data()
+            neo.runs { runs ->
+                runs.server()
+                runs.client()
+                runs.data()
             }
         }
     }
+}
+
+// Make Cloche's bundled libraries available on the compile and runtime classpaths.
+configurations.implementation.extendsFrom(configurations.include)
+
+dependencies {
+    implementation project(path: ':core', configuration: 'shadow')
+    implementation project(':lang')
+
+    include "com.google.inject:guice:${guice_version}"
+    include "org.yaml:snakeyaml:${snakeyaml_version}"
+    include 'jakarta.inject:jakarta.inject-api:2.0.1'
+    include 'aopalliance:aopalliance:1.0'
+}
+
+// Need to check if there is a better way to put the values into the toml directly with cloche
+//  or raise a pr to make it cleaner
+tasks.withType(earth.terrarium.cloche.tasks.GenerateForgeModsToml).configureEach {
+    inputs.property("modImages", modImages)
+}
+
+tasks.named("processDataResources") {
+    from("src/neoforge/main/resources") {
+        include modImages.values()
+    }
+}
+
+// NeoForge loads the data source set as the mod during data generation.
+sourceSets.data.output.dir(tasks.named("compileJava").flatMap { it.destinationDirectory })
+
+jar {
+    from project(':core').sourceSets.main.output
+    from project(':lang').sourceSets.main.output
 }
 
 def getReleaseChangelog() {
@@ -142,7 +128,7 @@ def getReleaseChangelog() {
  * Though add a note that it may take a while for Curse to approve the files.
  */
 tasks.register('discordupload') {
-    dependsOn(jar)
+    dependsOn(includeJar)
     doLast {
         String discordWebhook = System.getenv("DISCORD_WEBHOOK")
 
@@ -161,9 +147,9 @@ tasks.register('discordupload') {
                         "```")
             }
 
-            var name = jar.archiveBaseName.get() + "-" + jar.archiveVersion.get() + ".jar"
+            var name = includeJar.archiveBaseName.get() + "-" + includeJar.archiveVersion.get() + ".jar"
 
-            builder.addBinaryBody("file", file(jar.archiveFile).newInputStream(), ContentType.APPLICATION_OCTET_STREAM, name)
+            builder.addBinaryBody("file", file(includeJar.archiveFile).newInputStream(), ContentType.APPLICATION_OCTET_STREAM, name)
 
             HttpEntity multipart = builder.build()
 
@@ -208,8 +194,9 @@ modrinth {
     token = System.getenv("MODRINTH_TOKEN")
     projectId = project.modrinth_slug
     versionType = "release"
-    uploadFile = jar
-    gameVersions = ["1.20", "1.20.1"]
+    uploadFile = includeJar
+    gameVersions = [mc_version]
+    loaders = ["neoforge"]
     changelog = getReleaseChangelog()
 }
 
