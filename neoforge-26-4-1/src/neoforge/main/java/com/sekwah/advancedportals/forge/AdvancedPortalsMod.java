@@ -8,6 +8,7 @@ import com.sekwah.advancedportals.core.module.AdvancedPortalsModule;
 import com.sekwah.advancedportals.core.serializeddata.BlockLocation;
 import com.sekwah.advancedportals.core.util.GameScheduler;
 import com.sekwah.advancedportals.forge.connector.command.ForgeCommandRegister;
+import com.sekwah.advancedportals.forge.connector.container.ForgeEntityContainer;
 import com.sekwah.advancedportals.forge.connector.container.ForgePlayerContainer;
 import com.sekwah.advancedportals.forge.connector.container.ForgeServerContainer;
 import com.sekwah.advancedportals.forge.module.ForgeModule;
@@ -18,8 +19,11 @@ import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.ItemStack;
@@ -66,6 +70,11 @@ public class AdvancedPortalsMod {
         NeoForge.EVENT_BUS.addListener(this::onLeftClickBlock);
         NeoForge.EVENT_BUS.addListener(this::onRightClickBlock);
         NeoForge.EVENT_BUS.addListener(this::onBreakBlock);
+        NeoForge.EVENT_BUS.addListener(this::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(this::onEntityTravelToDimension);
+        NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedIn);
+        NeoForge.EVENT_BUS.addListener(this::onPlayerLoggedOut);
+        NeoForge.EVENT_BUS.addListener(this::onPlayerChangedDimension);
 
 //        Listeners listeners = injector.getInstance(Listeners.class);
 //        injector.injectMembers(listeners);
@@ -128,6 +137,44 @@ public class AdvancedPortalsMod {
             event.setCanceled(true);
             event.setNotifyClient(true);
         }
+    }
+
+    private void onPlayerTick(PlayerTickEvent.Post event) {
+        if (event.getEntity().level().isClientSide()
+                || !(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        ForgePlayerContainer container = new ForgePlayerContainer(player);
+        this.coreListeners.playerMove(container, container.getLoc());
+    }
+
+    private void onEntityTravelToDimension(EntityTravelToDimensionEvent event) {
+        if (event.getEntity().level().isClientSide()) return;
+
+        boolean allowed;
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ForgePlayerContainer container = new ForgePlayerContainer(player);
+            allowed = this.coreListeners.playerPortalEvent(container, container.getLoc());
+        } else {
+            allowed = this.coreListeners.entityPortalEvent(new ForgeEntityContainer(event.getEntity()));
+        }
+        if (!allowed) event.setCanceled(true);
+    }
+
+    private void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            this.coreListeners.playerJoin(new ForgePlayerContainer(player));
+        }
+    }
+
+    private void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            this.coreListeners.playerLeave(new ForgePlayerContainer(player));
+        }
+    }
+
+    private void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        this.coreListeners.worldChange(new ForgePlayerContainer(event.getEntity()));
     }
 
     private boolean isPortalSelector(ItemStack stack) {

@@ -5,6 +5,7 @@ import com.sekwah.advancedportals.core.connector.containers.WorldContainer;
 import com.sekwah.advancedportals.core.serializeddata.BlockLocation;
 import com.sekwah.advancedportals.core.serializeddata.PlayerLocation;
 import com.sekwah.advancedportals.core.serializeddata.Vector;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 
 public class ForgeEntityContainer implements EntityContainer {
@@ -24,12 +25,14 @@ public class ForgeEntityContainer implements EntityContainer {
 
     @Override
     public double getHeight() {
-        return this.entity.getEyeHeight();
+        return this.entity.getBbHeight();
     }
 
     @Override
     public BlockLocation getBlockLoc() {
-        return null;
+        BlockPos pos = this.entity.blockPosition();
+        return new BlockLocation(this.entity.level().dimension().identifier().toString(),
+                pos.getX(), pos.getY(), pos.getZ());
     }
 
     @Override
@@ -39,17 +42,17 @@ public class ForgeEntityContainer implements EntityContainer {
 
     @Override
     public WorldContainer getWorld() {
-        return null;
+        return new ForgeWorldContainer(this.entity.level());
     }
 
     @Override
     public String getName() {
-        return "";
+        return this.entity.getName().getString();
     }
 
     @Override
     public String getWorldName() {
-        return "";
+        return this.entity.level().dimension().identifier().toString();
     }
 
     @Override

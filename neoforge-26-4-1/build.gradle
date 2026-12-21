@@ -70,7 +70,8 @@ cloche {
                     contents.mods[0].putAll(modImages)
                 }
             }
-            neo.mixins.from("src/neoforge/main/advanced_portals.mixins.json")
+            // Disabled mixins for now as we dont need them
+            //neo.mixins.from("src/neoforge/main/advanced_portals.mixins.json")
 
             neo.data()
             neo.runs { runs ->
