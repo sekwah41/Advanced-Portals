@@ -40,11 +40,19 @@ public class ForgeCommandRegister implements CommandRegister {
 
             ForgeCommandHandler commandHandler = new ForgeCommandHandler(commandExecutor);
 
-            dispatcher.register(Commands.literal(commandName)
-                    .executes(commandHandler)
-                    .then(Commands.argument("arg", StringArgument.greedyString())
-                            .suggests(SuggestionProviders.serverOnly(commandHandler))
-                            .executes(commandHandler)));
+            registerRoot(dispatcher, commandName, commandHandler);
+            if ("destination".equals(commandName)) {
+                registerRoot(dispatcher, "desti", commandHandler);
+            }
         }
+    }
+
+    private void registerRoot(CommandDispatcher<CommandSourceStack> dispatcher,
+                              String name, ForgeCommandHandler commandHandler) {
+        dispatcher.register(Commands.literal(name)
+                .executes(commandHandler)
+                .then(Commands.argument("arg", StringArgument.greedyString())
+                        .suggests(SuggestionProviders.serverOnly(commandHandler))
+                        .executes(commandHandler)));
     }
 }
