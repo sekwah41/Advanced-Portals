@@ -9,6 +9,44 @@ plugins {
     id 'com.gradleup.shadow' version '8.3.5'
 }
 
+base.archivesName.set("advanced-portals")
+
+configurations {
+    shade
+}
+
+repositories {
+    maven { url "https://repo.maven.apache.org/maven2" }
+    maven { url "https://hub.spigotmc.org/nexus/content/repositories/snapshots/" }
+    maven {
+        name = "papermc"
+        url = uri("https://repo.papermc.io/repository/maven-public/")
+    }
+    maven { url 'https://repo.extendedclip.com/releases/'}
+}
+
+dependencies {
+    // For spigot api
+    // We are using an older version to try and ensure that we are not using anything new older versions cant use.
+    compileOnly "org.spigotmc:spigot-api:1.12.2-R0.1-SNAPSHOT"
+    // compileOnly "com.mojang:authlib:3.5.41"
+    // Be careful to only use what you need to from paper, otherwise it will become incompatible with spigot.
+    // compileOnly 'com.destroystokyo.paper:paper-api:1.16.5-R0.1-SNAPSHOT'
+
+    // Soft dependencies
+    compileOnly 'me.clip:placeholderapi:2.11.6'
+
+    shade group: 'com.google.inject', name: 'guice', version: '7.0.0'
+    implementation group: 'com.google.inject', name: 'guice', version: '7.0.0'
+
+    shade project(':lang')
+    implementation project(':lang')
+    shade project(path: ':core', configuration: 'shadow')
+    implementation project(path: ':core', configuration: 'shadow')
+    shade project(path: ':bungee')
+    shade project(path: ':velocity')
+}
+
 project.afterEvaluate {
     tasks.named('shadowJar') {
         configurations = [project.configurations.shade]
@@ -28,44 +66,12 @@ project.afterEvaluate {
 
         minimize()
 
-        archiveClassifier.set('')
+        archiveClassifier.set('legacy-spigot')
     }
 
     assemble.dependsOn shadowJar
 }
 
-
-archivesBaseName = "Advanced-Portals-Legacy-Spigot"
-
-repositories {
-    maven { url "https://repo.maven.apache.org/maven2" }
-    maven { url "https://hub.spigotmc.org/nexus/content/repositories/snapshots/" }
-    maven {
-        name = "papermc"
-        url = uri("https://repo.papermc.io/repository/maven-public/")
-    }
-    maven { url 'https://repo.extendedclip.com/releases/'}
-}
-
-dependencies {
-    implementation project(":core")
-    runtimeOnly project(path: ':core', configuration: 'shadow')
-
-    // For spigot api
-    // We are using an older version to try and ensure that we are not using anything new older versions cant use.
-    compileOnly "org.spigotmc:spigot-api:1.12.2-R0.1-SNAPSHOT"
-    // compileOnly "com.mojang:authlib:3.5.41"
-    // Be careful to only use what you need to from paper, otherwise it will become incompatible with spigot.
-    // compileOnly 'com.destroystokyo.paper:paper-api:1.16.5-R0.1-SNAPSHOT'
-
-    // Soft dependencies
-    compileOnly 'me.clip:placeholderapi:2.11.6'
-
-    shade project(':lang')
-    shade project(path: ':core', configuration: 'shadow')
-    shade project(path: ':bungee', configuration: 'shadow')
-    shade project(path: ':velocity', configuration: 'shadow')
-}
 
 tasks.named('jar') {
     enabled = false
@@ -110,8 +116,6 @@ sourceSets {
 }
 
 configurations {
-    shade
-    implementation.extendsFrom shade
     permissionsGenCompileClasspath.extendsFrom compileClasspath
 }
 

@@ -1,6 +1,8 @@
 package com.sekwah.advancedportals.forge.connector.container;
 
+import com.sekwah.advancedportals.core.AdvancedPortalsCore;
 import com.sekwah.advancedportals.core.connector.containers.CommandSenderContainer;
+import com.sekwah.advancedportals.core.connector.containers.ServerContainer;
 import com.sekwah.advancedportals.core.connector.containers.PlayerContainer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -15,6 +17,11 @@ public class ForgeCommandSenderContainer implements CommandSenderContainer {
     @Override
     public void sendMessage(String message) {
         this.source.sendSystemMessage(Component.literal(message));
+    }
+
+    @Override
+    public ServerContainer getServer() {
+        return AdvancedPortalsCore.getInstance().getServerContainer();
     }
 
     @Override

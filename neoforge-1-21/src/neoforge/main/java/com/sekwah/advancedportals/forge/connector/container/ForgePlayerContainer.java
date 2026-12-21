@@ -1,5 +1,6 @@
 package com.sekwah.advancedportals.forge.connector.container;
 
+import com.sekwah.advancedportals.core.AdvancedPortalsCore;
 import com.sekwah.advancedportals.core.connector.containers.GameMode;
 import com.sekwah.advancedportals.core.connector.containers.PlayerContainer;
 import com.sekwah.advancedportals.core.connector.containers.ServerContainer;
@@ -74,7 +75,13 @@ public class ForgePlayerContainer extends ForgeEntityContainer implements Player
 
     @Override
     public ServerContainer getServer() {
-        return null;
+        return AdvancedPortalsCore.getInstance().getServerContainer();
+    }
+
+    @Override
+    public void runTask(Runnable runnable) {
+        var server = this.player.getServer();
+        server.schedule(server.wrapRunnable(runnable));
     }
 
     @Override

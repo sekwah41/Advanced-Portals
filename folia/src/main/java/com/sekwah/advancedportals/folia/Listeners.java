@@ -5,7 +5,7 @@ import com.sekwah.advancedportals.core.portal.AdvancedPortal;
 import com.sekwah.advancedportals.core.repository.ConfigRepository;
 import com.sekwah.advancedportals.core.serializeddata.BlockLocation;
 import com.sekwah.advancedportals.core.services.PortalServices;
-import com.sekwah.advancedportals.shadowed.inject.Inject;
+import com.google.inject.Inject;
 import com.sekwah.advancedportals.folia.connector.container.FoliaEntityContainer;
 import com.sekwah.advancedportals.folia.connector.container.FoliaPlayerContainer;
 import com.sekwah.advancedportals.folia.utils.ContainerHelpers;

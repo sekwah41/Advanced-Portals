@@ -32,7 +32,7 @@ public class TagReaderTest {
         String[] args = {"name:Test"};
         ArrayList<DataTag> tags = TagReader.getTagsFromArgs(args);
         assertEquals(1, tags.size());
-        DataTag tag = tags.getFirst();
+        DataTag tag = tags.get(0);
         assertEquals("name", tag.NAME);
         assertArrayEquals(new String[]{"Test"}, tag.VALUES);
     }

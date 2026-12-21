@@ -6,7 +6,7 @@ import com.sekwah.advancedportals.core.util.InfoLogger;
 import com.sekwah.advancedportals.core.util.Lang;
 import com.sekwah.advancedportals.core.warphandler.ActivationData;
 import com.sekwah.advancedportals.core.warphandler.Tag;
-import com.sekwah.advancedportals.shadowed.inject.Inject;
+import com.google.inject.Inject;
 import com.sekwah.advancedportals.folia.connector.container.FoliaPlayerContainer;
 import me.clip.placeholderapi.PlaceholderAPI;
 import org.bukkit.entity.Player;

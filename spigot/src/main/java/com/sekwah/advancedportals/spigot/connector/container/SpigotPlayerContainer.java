@@ -1,12 +1,13 @@
 package com.sekwah.advancedportals.spigot.connector.container;
 
-import com.google.inject.Inject;
 import com.sekwah.advancedportals.core.AdvancedPortalsCore;
 import com.sekwah.advancedportals.core.connector.containers.GameMode;
 import com.sekwah.advancedportals.core.connector.containers.PlayerContainer;
 import com.sekwah.advancedportals.core.connector.containers.ServerContainer;
 import com.sekwah.advancedportals.core.serializeddata.PlayerLocation;
 import com.sekwah.advancedportals.core.serializeddata.Vector;
+import com.sekwah.advancedportals.core.util.Lang;
+import com.google.inject.Inject;
 import com.sekwah.advancedportals.spigot.AdvancedPortalsPlugin;
 import java.awt.*;
 import java.util.Arrays;
@@ -83,13 +84,13 @@ public class SpigotPlayerContainer
     @Override
     public void giveItem(String material, String itemName,
                          String... itemDescription) {
-        ItemStack itemStack =
+        ItemStack regionselector =
             new ItemStack(Material.getMaterial(material));
-        ItemMeta itemMeta = itemStack.getItemMeta();
-        itemMeta.setDisplayName(itemName);
-        itemMeta.setLore(Arrays.asList(itemDescription));
-        itemStack.setItemMeta(itemMeta);
-        this.player.getInventory().addItem(itemStack);
+        ItemMeta selectorname = regionselector.getItemMeta();
+        selectorname.setDisplayName(itemName);
+        selectorname.setLore(Arrays.asList(itemDescription));
+        regionselector.setItemMeta(selectorname);
+        this.player.getInventory().addItem(regionselector);
     }
 
     @Override

@@ -75,6 +75,12 @@ public class AdvancedPortalsCore {
 
     public AdvancedPortalsCore(String mcVersion, File dataStorageLoc,
                                InfoLogger infoLogger,
+                               ServerContainer serverContainer) {
+        this(mcVersion, dataStorageLoc, infoLogger, serverContainer, new AbstractModule() {});
+    }
+
+    public AdvancedPortalsCore(String mcVersion, File dataStorageLoc,
+                               InfoLogger infoLogger,
                                ServerContainer serverContainer, AbstractModule platformSpecificModule) {
         instance = this;
         this.serverContainer = serverContainer;

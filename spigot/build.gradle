@@ -77,7 +77,7 @@ project.afterEvaluate {
 
         minimize()
 
-        archiveClassifier.set('')
+        archiveClassifier.set('spigot')
     }
 
     assemble.dependsOn shadowJar

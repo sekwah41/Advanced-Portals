@@ -12,8 +12,6 @@ import com.sekwah.advancedportals.legacyspigot.AdvancedPortalsPlugin;
 import com.sekwah.advancedportals.legacyspigot.importer.ConfigAccessor;
 import com.sekwah.advancedportals.legacyspigot.importer.LegacyImporter;
 import com.google.inject.Inject;
-import org.bukkit.configuration.file.FileConfiguration;
-
 import java.util.List;
 import java.util.Set;
 import org.bukkit.configuration.file.FileConfiguration;

@@ -27,7 +27,7 @@ import javax.annotation.Nonnull;
 
 public class AdvancedPortalsModule extends AbstractModule {
     private Injector injector;
-    private AdvancedPortalsCore advancedPortalsCore;
+    private final AdvancedPortalsCore advancedPortalsCore;
     private final AbstractModule platformSpecificModule;
     private DataStorage dataStorage;
 

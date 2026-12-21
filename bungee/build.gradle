@@ -14,7 +14,9 @@ repositories {
 
 // includeLibs just says to include the library in the final jar
 dependencies {
-    implementation "net.md-5:bungeecord-api:1.15-SNAPSHOT"
+    compileOnly("net.md-5:bungeecord-api:1.21-R0.3") {
+        exclude group: "net.md-5", module: "brigadier"
+    }
     implementation project(":core")
     implementation project(":proxycore")
 }

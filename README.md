@@ -18,7 +18,7 @@ Also the proxy plugin for both velocity as well as bungee is contained within th
 - [Bukkit](https://dev.bukkit.org/projects/advanced-portals)
 - [Spigot](https://www.spigotmc.org/resources/advanced-portals.14356/)
 - [Curseforge](https://www.curseforge.com/minecraft/bukkit-plugins/advanced-portals)
-- [GitHub (Source Code)](https://github.com/sekwah41/Advanced-Portals/releases)
+- [Codeberg (Source Code)](https://codeberg.org/Sekwah/advanced-portals/)
 
 # Environment Configuration
 The `.env.example` file is used to specify environments like `spigot`, `legacyspigot`, `forge-1-18`, and `neoforge-1-21`. Copy this file and rename it to `.env`, then uncomment the environments you want to run locally.

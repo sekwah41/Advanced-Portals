@@ -45,6 +45,12 @@ allprojects {
         }
     }
 
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(17)
+        }
+    }
+
     ext.branch = rootProject.ext.branch
     ext.snapshotName = rootProject.ext.snapshotName
     ext.githubSha = rootProject.ext.githubSha
@@ -80,13 +86,6 @@ group = 'com.sekwah.advancedportals'
 println "Version: ${getVersion()}"
 
 description = ""
-
-repositories {
-    maven { url "https://repo.maven.apache.org/maven2" }
-    maven { url "https://hub.spigotmc.org/nexus/content/repositories/snapshots/" }
-    maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
-    maven { url "https://nexus.velocitypowered.com/repository/maven-public/" }
-}
 
 // Needed to find generateTemplates task
 evaluationDependsOn(':core')

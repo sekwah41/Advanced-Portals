@@ -1,7 +1,7 @@
 package com.sekwah.advancedportals.folia;
 
 import com.sekwah.advancedportals.core.CoreListeners;
-import com.sekwah.advancedportals.shadowed.inject.Inject;
+import com.google.inject.Inject;
 import com.sekwah.advancedportals.folia.utils.ContainerHelpers;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
