@@ -3,9 +3,12 @@ package com.sekwah.advancedportals.forge;
 import com.google.inject.Inject;
 import com.google.inject.Injector;
 import com.sekwah.advancedportals.core.AdvancedPortalsCore;
+import com.sekwah.advancedportals.core.CoreListeners;
 import com.sekwah.advancedportals.core.module.AdvancedPortalsModule;
+import com.sekwah.advancedportals.core.serializeddata.BlockLocation;
 import com.sekwah.advancedportals.core.util.GameScheduler;
 import com.sekwah.advancedportals.forge.connector.command.ForgeCommandRegister;
+import com.sekwah.advancedportals.forge.connector.container.ForgePlayerContainer;
 import com.sekwah.advancedportals.forge.connector.container.ForgeServerContainer;
 import com.sekwah.advancedportals.forge.module.ForgeModule;
 import net.neoforged.fml.ModList;
@@ -13,7 +16,14 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.server.level.ServerPlayer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import java.io.File;
@@ -29,6 +39,7 @@ public class AdvancedPortalsMod {
 
     @Inject
     private ForgeCommandRegister commandRegister;
+    private CoreListeners coreListeners;
 
     public AdvancedPortalsMod() {
         String version = ModList.get().getModContainerById("minecraft").get().getModInfo().getVersion().toString();
@@ -48,9 +59,13 @@ public class AdvancedPortalsMod {
         injector.injectMembers(this);
         injector.injectMembers(this.portalsCore);
         injector.injectMembers(serverContainer);
+        this.coreListeners = injector.getInstance(CoreListeners.class);
 
         // Using the private methods to trigger allows for use of the dependency injection better.
         NeoForge.EVENT_BUS.addListener(this::onServerStarting);
+        NeoForge.EVENT_BUS.addListener(this::onLeftClickBlock);
+        NeoForge.EVENT_BUS.addListener(this::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(this::onBreakBlock);
 
 //        Listeners listeners = injector.getInstance(Listeners.class);
 //        injector.injectMembers(listeners);
@@ -75,6 +90,50 @@ public class AdvancedPortalsMod {
 
     private void onServerStarting(RegisterCommandsEvent event) {
         this.commandRegister.registerCommandsEvent(event);
+    }
+
+    private void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
+        handleBlockClick(event, true);
+    }
+
+    private void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        handleBlockClick(event, false);
+    }
+
+    private void handleBlockClick(PlayerInteractEvent event, boolean leftClick) {
+        if (event.getLevel().isClientSide()) {
+            return;
+        }
+        if (isPortalSelector(event.getItemStack())
+                && event.getEntity() instanceof ServerPlayer serverPlayer) {
+            var pos = event.getPos();
+            var block = event.getLevel().getBlockState(pos);
+
+            this.coreListeners.playerInteractWithBlock(new ForgePlayerContainer(serverPlayer),
+                    BuiltInRegistries.BLOCK.getKey(block.getBlock()).getPath(),
+                    BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem()).getPath(),
+                    event.getItemStack().get(DataComponents.CUSTOM_NAME).getString(),
+                    new BlockLocation(
+                            event.getLevel().dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ()),
+                    leftClick);
+
+            if (event instanceof ICancellableEvent cancellableEvent) {
+                cancellableEvent.setCanceled(true);
+            }
+        }
+    }
+
+    private void onBreakBlock(BreakBlockEvent event) {
+        if (!event.getLevel().isClientSide() && isPortalSelector(event.getPlayer().getMainHandItem())) {
+            event.setCanceled(true);
+            event.setNotifyClient(true);
+        }
+    }
+
+    private boolean isPortalSelector(ItemStack stack) {
+        if (!stack.has(DataComponents.CUSTOM_NAME)) return false;
+        String name = stack.get(DataComponents.CUSTOM_NAME).getString();
+        return name.equals("§ePortal Region Selector") || name.equals("§5Portal Block Placer");
     }
 
 }
