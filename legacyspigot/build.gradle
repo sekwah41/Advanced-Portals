@@ -6,7 +6,7 @@ import java.nio.file.StandardOpenOption
 plugins {
     id "com.modrinth.minotaur" version "2.+"
     id 'org.jetbrains.gradle.plugin.idea-ext' version '1.1.7'
-    id 'com.gradleup.shadow' version '8.3.5'
+    id 'com.gradleup.shadow' version '8.3.11'
 }
 
 base.archivesName.set("advanced-portals")

@@ -19,7 +19,7 @@ buildscript {
 }
 plugins {
     id "com.matthewprenger.cursegradle" version "1.4.0"
-    id 'com.gradleup.shadow' version '8.3.5'
+    id 'com.gradleup.shadow' version '8.3.11'
 }
 
 apply plugin: 'net.minecraftforge.gradle'
