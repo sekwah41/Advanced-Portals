@@ -153,7 +153,11 @@ public class Listeners implements Listener {
                                   blockloc.getBlockX(), blockloc.getBlockY(),
                                   blockloc.getBlockZ()),
                 event.getAction() == Action.LEFT_CLICK_BLOCK);
-            event.setCancelled(!allowEvent);
+            // Calling setCancelled(false) would also undo another plugin's
+            // decision to only deny using the item
+            if (!allowEvent) {
+                event.setCancelled(true);
+            }
         }
     }
 
